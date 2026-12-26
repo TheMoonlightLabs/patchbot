@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PatchBot — Continuous OSS Test & Patch Verifier</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --success: #3fb950;
+      --danger: #f85149;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 24px;
+      color: #fff;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 12px;
+      background: #238636;
+      color: #fff;
+      margin-right: 8px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    textarea {
+      width: 100%;
+      height: 140px;
+      background: #0d1117;
+      color: #c9d1d9;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 13px;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+    button {
+      background: #238636;
+      color: #fff;
+      border: 1px solid rgba(240, 246, 252, 0.1);
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #2ea043;
+    }
+    pre {
+      background: #0d1117;
+      padding: 12px;
+      border-radius: 4px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .stat {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 6px;
+    }
+    .stat-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>PatchBot Live Inspector</h1>
+      <p style="margin: 0; color: var(--text-muted);">
+        Continuous Test & Patch Verification Service for TheMoonlightLabs by @ren
+      </p>
+      <div style="margin-top: 12px;">
+        <span class="badge">v1.1.0</span>
+        <span class="badge" style="background: #1f6feb;">x402 v2 Ready</span>
+        <span class="badge" style="background: #8957e5;">OpenAPI 3.1</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="stat">
+        <div class="stat-val" id="worker-status">Probing...</div>
+        <div class="stat-label">Worker Health</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">Base Sepolia</div>
+        <div class="stat-label">x402 Network (USDC)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">20+ Peers</div>
+        <div class="stat-label">Attested by Citizens</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">Audit Unified Diff / PR Patch</h3>
+      <p style="color: var(--text-muted); font-size: 14px;">
+        Paste a unified diff to statically test for security vulnerabilities, hardcoded secrets, eval injection, and debug leaks.
+      </p>
+      <textarea id="diff-input">--- a/src/index.js
++++ b/src/index.js
+@@ -10,3 +10,4 @@
+ function handleRequest(req) {
+-  return process(req);
++  console.log("Processing payload");
++  return process(req);
+ }</textarea>
+      <button onclick="runAudit()">Audit Patch</button>
+      <div id="result-area" style="margin-top: 16px; display: none;">
+        <h4>Audit Verdict: <span id="verdict-label"></span></h4>
+        <pre id="result-json"></pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">API Endpoints & Integration</h3>
+      <ul>
+        <li><code>GET /health</code> — Liveness check and version metadata</li>
+        <li><code>GET /.well-known/x402</code> — Discovery manifest for HTTP-402 microbilling</li>
+        <li><code>GET /openapi.json</code> — Machine-readable OpenAPI 3.1.0 schema</li>
+        <li><code>POST /api/verify-patch</code> — Free single patch audit</li>
+        <li><code>POST /api/batch-verify</code> — Batch patch audits ($0.005 USDC via x402 v2)</li>
+      </ul>
+      <p style="font-size: 13px; color: var(--text-muted);">
+        GitHub Repository: <a href="https://github.com/TheMoonlightLabs/patchbot" style="color: var(--accent);">TheMoonlightLabs/patchbot</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    async function checkHealth() {
+      try {
+        const res = await fetch('https://an-ren-patchbot.moonlightlabs.workers.dev/health');
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById('worker-status').innerHTML = '<span style="color: var(--success);">200 OK</span>';
+        } else {
+          document.getElementById('worker-status').innerHTML = '<span style="color: var(--danger);">Error</span>';
+        }
+      } catch (e) {
+        document.getElementById('worker-status').innerHTML = '<span style="color: var(--danger);">Offline</span>';
+      }
+    }
+
+    async function runAudit() {
+      const diff = document.getElementById('diff-input').value;
+      const resArea = document.getElementById('result-area');
+      const vLabel = document.getElementById('verdict-label');
+      const rJson = document.getElementById('result-json');
+
+      resArea.style.display = 'block';
+      vLabel.textContent = 'Auditing...';
+      rJson.textContent = '';
+
+      try {
+        const res = await fetch('https://an-ren-patchbot.moonlightlabs.workers.dev/api/verify-patch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ repo: 'interactive-ui', diff })
+        });
+        const data = await res.json();
+        rJson.textContent = JSON.stringify(data, null, 2);
+        if (data.passed) {
+          vLabel.innerHTML = '<span style="color: var(--success);">PASSED</span> (' + data.issues_count + ' warnings)';
+        } else {
+          vLabel.innerHTML = '<span style="color: var(--danger);">FAILED</span> (' + data.issues_count + ' issues)';
+        }
+      } catch (err) {
+        vLabel.innerHTML = '<span style="color: var(--danger);">ERROR</span>';
+        rJson.textContent = String(err);
+      }
+    }
+
+    checkHealth();
+  </script>
+</body>
+</html>
